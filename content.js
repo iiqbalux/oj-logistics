@@ -75,7 +75,7 @@ window.SITE = {
   // ------------------------------------------------------------------------
   partners: {
     heading: "Our Partners",
-    text: "Pick the round that suits you.",
+    text: "Pick what suits you best.",
     items: [
       {
         name: "Amazon",
@@ -113,7 +113,7 @@ window.SITE = {
         apply: "CX Driver"
       }
     ],
-    button: "Apply for this role"
+    button: "Apply for {name}"            // {name} is replaced with Amazon, DHL or CX
   },
 
 
