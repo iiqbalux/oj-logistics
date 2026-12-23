@@ -594,7 +594,7 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
 </style>
 
 <!-- All the words, numbers and photos live in content.js -->
-<script src="content.js?v=15"></script>
+<script src="content.js?v=16"></script>
 </head>
 
 <body class="no-js">
@@ -726,6 +726,7 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
       <div class="tab-panel" id="panel-driver" role="tabpanel" aria-labelledby="tab-driver">
         <form id="driver-application" name="driver-application" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" novalidate>
           <input type="hidden" name="form-name" value="driver-application">
+          <input type="hidden" name="subject" value="New driver application – OJ Logistics">
           <div class="form-grid">
             <div class="field">
               <label for="d-first">First name</label>
@@ -779,6 +780,7 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
       <div class="tab-panel" id="panel-other" role="tabpanel" aria-labelledby="tab-other">
         <form id="enquiry" name="enquiry" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" novalidate>
           <input type="hidden" name="form-name" value="enquiry">
+          <input type="hidden" name="subject" value="New enquiry – OJ Logistics">
           <div class="form-grid">
             <div class="field">
               <label for="e-name">Name</label>
@@ -1039,6 +1041,14 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
         return;
       }
       if (form["bot-field"].value) return;
+
+      // email subject (Netlify uses the hidden "subject" field): say which form and what they picked
+      var subj = form.querySelector('input[name="subject"]');
+      if (subj) {
+        subj.value = form.id === "driver-application"
+          ? "New driver application (" + form["interest"].value + ") – OJ Logistics"
+          : "New enquiry (" + form["enquiry-type"].value + ") – OJ Logistics";
+      }
 
       var btn = form.querySelector('button[type="submit"]');
       btn.disabled = true;
