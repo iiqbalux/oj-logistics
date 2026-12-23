@@ -594,7 +594,7 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
 </style>
 
 <!-- All the words, numbers and photos live in content.js -->
-<script src="content.js?v=12"></script>
+<script src="content.js?v=13"></script>
 </head>
 
 <body class="no-js">
@@ -1194,8 +1194,9 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
       var vh = window.innerHeight;
       cards.forEach(function (c) {
         var r = c.getBoundingClientRect();
-        // 0 when the card's top enters at the bottom of the screen, 1 when its bottom reaches ~30% from the top
-        var p = (vh - r.top) / (vh * 0.7 + r.height);
+        // 0 when the card's top enters at the bottom of the screen,
+        // 1 once the whole card is on screen (its bottom edge 15% up from the bottom)
+        var p = (vh - r.top) / (vh * 0.15 + r.height);
         c.style.setProperty("--fill", Math.min(1, Math.max(0, p)).toFixed(3));
       });
     }
