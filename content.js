@@ -48,8 +48,8 @@ window.SITE = {
   // ------------------------------------------------------------------------
   scene: {
     eyebrow: "Now recruiting · Manchester & UK",
-    line1: "Your parcels, on the move.",   // shown from the start with the buttons
-    line2: "Delivered",                   // orange line that appears as you scroll...
+    line1: "Your parcels delivered",   // shown from the start with the buttons
+    line2: "",                            // (optional) orange words before the crossed-out word
     line2Old: "tomorrow",                 // ...this word gets crossed out...
     line2New: "today",                    // ...and this is hand-written in its place
     primaryButton: "Apply to drive",

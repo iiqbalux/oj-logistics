@@ -425,26 +425,29 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
   background: var(--signal); transform: scaleX(0); transform-origin: left;
   pointer-events: none; transition: opacity .3s ease;
 }
-.scene { position: relative; height: 230vh; --van-w: min(460px, 80vw); --van-bottom: 8.4%; }
+.scene { position: relative; height: 230vh; --van-w: min(460px, 80vw); --van-bottom: 8.4%; --lift: calc(var(--van-w) * .451); }
+/* short laptop screens: a slightly smaller van so the headline keeps its room */
+@media (min-width: 768px) and (max-height: 800px) { .scene { --van-w: min(380px, 80vw); } }
 @media (max-width: 767px) { .scene { height: 180vh; --van-bottom: 8.4%; } }
 .stage {
   position: sticky; top: 0; overflow: hidden;
   height: 100vh; height: 100svh; min-height: 520px;
   background: #06213A; /* matches the top of the sky in the photo */
+  background: linear-gradient(to bottom, #06213A 50%, var(--ink-navy));
 }
 /* photo background: one wide strip (photo + mirrored copy) that loops seamlessly */
 .bg-strip {
-  position: absolute; left: 0; bottom: -10%; height: 80%; width: 400%;
+  position: absolute; left: 0; bottom: calc(-10% + var(--lift)); height: 80%; width: 400%;
   background: url("images/scene-road.webp") repeat-x left bottom / auto 100%;
   /* fade the photo's top edge into the plain sky above it */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.35) 9%, rgba(0,0,0,.8) 18%, #000 26%);
-  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.35) 9%, rgba(0,0,0,.8) 18%, #000 26%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.35) 9%, rgba(0,0,0,.8) 18%, #000 26%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.35) 9%, rgba(0,0,0,.8) 18%, #000 26%, #000 84%, transparent 100%);
   will-change: transform;
 }
 /* colour treatment + readability: navy multiply, sky fade behind the copy, fade into the page below */
 /* short screens: drop the photo further so the buttons stay over the sky (tyre line: 100 - (38 + .77 * 74) = 5%) */
 @media (min-width: 768px) and (max-height: 800px) {
-  .bg-strip { height: 74%; bottom: -12%; }
+  .bg-strip { height: 74%; bottom: calc(-12% + var(--lift)); }
   .scene { --van-bottom: 5%; }
 }
 .bg-tint { position: absolute; inset: 0; background: #1B3550; mix-blend-mode: multiply; opacity: .35; pointer-events: none; }
@@ -456,7 +459,7 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
 }
 
 /* the van sits in the near lane of the photo (tyre line is ~23% up the photo) */
-.van { position: absolute; left: 50%; width: var(--van-w); margin-left: calc(var(--van-w) / -2); bottom: var(--van-bottom); will-change: transform; z-index: 2; }
+.van { position: absolute; left: 50%; width: var(--van-w); margin-left: calc(var(--van-w) / -2); bottom: calc(var(--van-bottom) + var(--lift)); will-change: transform; z-index: 2; }
 .van-body { display: block; width: 100%; height: auto; will-change: transform; filter: brightness(.92) contrast(1.05) sepia(.08); }
 .van .wheel { position: absolute; display: block; height: auto; will-change: transform; filter: brightness(.92) contrast(1.05) sepia(.06); }
 /* faint mirror image on the damp tarmac */
@@ -472,7 +475,7 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
   background: radial-gradient(closest-side, rgba(0,0,0,.95), rgba(0,0,0,.6) 60%, rgba(0,0,0,0));
 }
 
-.scene-copy { position: absolute; left: 0; right: 0; top: 0; bottom: calc(var(--van-bottom) + var(--van-w) * .451); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px var(--gutter) 0; text-align: center; z-index: 3; }
+.scene-copy { position: absolute; left: 0; right: 0; top: 0; bottom: calc(var(--van-bottom) + var(--lift) + var(--van-w) * .451); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px var(--gutter) 0; text-align: center; z-index: 3; }
 .sc-a { position: relative; }
 .sc-slot { position: relative; margin-top: 14px; }
 .sc-b { will-change: transform, opacity; }
@@ -495,9 +498,21 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
 .sc-new-clip { display: inline-block; overflow: hidden; padding: .06em .08em .2em; margin: -.06em -.08em -.2em; transform: translateX(-100%); opacity: 0; will-change: transform, opacity; }
 .sc-new-in { display: inline-block; font-family: "Permanent Marker", "Comic Sans MS", cursive; font-weight: 400; font-size: 1.02em; letter-spacing: .01em; color: var(--paper); text-shadow: 0 2px 14px rgba(11,27,43,.5); transform: translateX(100%); will-change: transform; }
 .sc-b { opacity: 0; }
-.sc-actions { justify-content: center; margin-top: 36px; }
-/* keep the outline button legible over the photo */
-.sc-actions .btn-secondary { background: rgba(11,27,43,.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* app-style action bar: pinned to the bottom of the screen only while the van scene is on screen */
+.sc-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
+  padding: 14px var(--gutter) max(14px, env(safe-area-inset-bottom));
+  background: rgba(11,27,43,.88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -18px 40px -20px rgba(4,12,22,.8);
+}
+.sc-bar-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 560px; margin: 0 auto; }
+.sc-bar .btn { min-height: 52px; padding: 12px 14px; font-size: 16px; }
+@media (max-width: 359px) { .sc-bar .btn { font-size: 15px; padding: 12px 8px; } .sc-bar .btn svg.arrow { display: none; } }
+.sc-bar .btn-secondary { background: transparent; }
+/* WhatsApp button steps aside while the action bar is showing */
+.wa-fab { transition: transform .45s var(--spring), opacity .25s ease; }
+body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events: none; }
 .scroll-hint { position: absolute; left: 50%; top: 50%; margin: -24px 0 0 -60px; width: 120px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--steel); z-index: 3; }
 .scroll-hint svg { width: 20px; height: 20px; animation: nudge 1.6s var(--ease-out) infinite; }
 @keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
@@ -555,7 +570,7 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
 </style>
 
 <!-- All the words, numbers and photos live in content.js -->
-<script src="content.js?v=4"></script>
+<script src="content.js?v=6"></script>
 </head>
 
 <body class="no-js">
@@ -617,13 +632,6 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
         </p>
         <p class="sc-b sc-line2"><span data-c="scene.line2"></span> <span class="sc-old"><span class="sc-old-word" data-c="scene.line2Old"></span><span class="sc-strike" aria-hidden="true"><span class="mk mk-1"><span class="mk-in"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><defs><filter id="marker-rough" x="-5%" y="-40%" width="110%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.6" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs><path d="M6 36 C 80 31, 160 34, 240 28 S 350 23, 396 21"/></svg></span></span></span></span> <span class="sc-new"><span class="sc-new-clip"><span class="sc-new-in" data-c="scene.line2New"></span></span></span></p>
       </div>
-      <div class="hero-actions sc-actions">
-        <a class="btn btn-primary" href="#apply" data-form="driver">
-          <span data-c="scene.primaryButton"></span>
-          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow"/></svg>
-        </a>
-        <a class="btn btn-secondary" href="#apply" data-form="other" data-c="scene.secondaryButton"></a>
-      </div>
     </div>
 
     <!-- OJ Logistics delivery van -->
@@ -634,6 +642,17 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
       <img class="wheel wheel-rear" src="images/scene-wheel-rear.webp" width="158" height="158" alt="">
       <img class="wheel wheel-front" src="images/scene-wheel-front.webp" width="158" height="158" alt="">
     </div>
+
+    <!-- action bar along the bottom of the screen -->
+    <nav class="sc-bar" aria-label="Get started">
+      <div class="sc-bar-row">
+        <a class="btn btn-primary" href="#apply" data-form="driver">
+          <span data-c="scene.primaryButton"></span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
+        <a class="btn btn-secondary" href="#apply" data-form="other" data-c="scene.secondaryButton"></a>
+      </div>
+    </nav>
 
   </div>
 </section>
@@ -1135,6 +1154,12 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
     size();
     render(progress());
   })();
+
+  // Hide the floating WhatsApp button while the opening scene (and its action bar) is on screen
+  var sceneSec = document.querySelector(".scene");
+  if (sceneSec && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (en) { document.body.classList.toggle("in-scene", en[0].isIntersecting); }, { rootMargin: "0px 0px -120px 0px" }).observe(sceneSec);
+  }
 
   // Reveal on scroll
   var reveals = document.querySelectorAll(".reveal");
