@@ -155,7 +155,7 @@ window.SITE = {
   // FOOTER
   // ------------------------------------------------------------------------
   // EDIT: link to your privacy policy page when you have one
-  privacyLink: "#[PRIVACY POLICY LINK]",
+  privacyLink: "privacy.html",
 
   // EDIT: short line under the logo in the footer
   footerText: "Delivery driver jobs on Amazon, DHL and CX routes, from Manchester and across the UK."

@@ -307,10 +307,31 @@ a.contact-item:focus-visible { border-radius: 18px; }
   100% { transform: none; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .btn.is-sending svg.arrow, .btn.is-launch svg.arrow, .btn.is-sent svg.arrow { animation: none; } }
-.form-status { margin-top: 16px; font-weight: 700; }
+.form-status { margin-top: 18px; font-weight: 600; font-size: 16px; line-height: 1.5; }
 .form-status:empty { display: none; }
-.form-status.ok { color: #1E6B3A; }
-.form-status.err { color: #B3261E; }
+.form-status.err {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px;
+  background: #FDECEA; color: #8A1C14; border: 1px solid #F1B9B3;
+}
+.form-status.err::before {
+  content: "!"; flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  background: #B3261E; color: #fff; font-weight: 800; font-size: 15px; line-height: 1; margin-top: 1px;
+}
+.form-status.err a { color: inherit; font-weight: 800; }
+/* success: replaces the form */
+.form-sent { text-align: center; padding: 28px 8px 12px; }
+.form-sent[hidden] { display: none; }
+.form-sent .tick {
+  width: 72px; height: 72px; margin: 0 auto 20px; border-radius: 50%; display: grid; place-items: center;
+  background: #1E6B3A; color: #fff; box-shadow: 0 10px 24px -10px rgba(30,107,58,.6);
+  animation: tick-in .6s var(--spring) both;
+}
+.form-sent .tick svg { width: 36px; height: 36px; }
+@keyframes tick-in { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.form-sent h3 { font-family: var(--font-display); font-size: clamp(32px, 4vw, 40px); line-height: 1.05; letter-spacing: -0.01em; margin: 0; }
+.form-sent h3:focus { outline: none; }
+.form-sent p { color: var(--paper-muted); margin: 12px auto 0; max-width: 30em; }
+.form-sent .btn { margin-top: 24px; }
 
 /* Partners (elevated cards on the panel band) */
 .partners { align-items: stretch; }
@@ -594,7 +615,7 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
 </style>
 
 <!-- All the words, numbers and photos live in content.js -->
-<script src="content.js?v=16"></script>
+<script src="content.js?v=17"></script>
 </head>
 
 <body class="no-js">
@@ -1026,9 +1047,25 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
   // Submit (Netlify Forms: POST the fields url-encoded to the site root)
   document.querySelectorAll("form[data-netlify]").forEach(function (form) {
     var status = form.querySelector(".form-status");
-    var thanks = form.id === "driver-application"
-      ? "Thanks, we've got your application and will be in touch soon."
-      : "Thanks, we've got your message and will be in touch soon.";
+    var isDriver = form.id === "driver-application";
+    var noun = isDriver ? "application" : "message";
+    var telHref = "+44" + String(S.phone || "").replace(/\D/g, "").replace(/^0/, "");
+    // success panel, shown in place of the form once it's sent
+    var sent = document.createElement("div");
+    sent.className = "form-sent"; sent.hidden = true;
+    sent.setAttribute("role", "status"); sent.setAttribute("aria-live", "polite");
+    sent.innerHTML =
+      '<div class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>' +
+      '<h3 tabindex="-1">Sent successfully</h3>' +
+      '<p>' + (isDriver ? "Thanks, we've got your application. We'll call you soon about next steps."
+                        : "Thanks, we've got your message. We'll get back to you soon.") + '</p>' +
+      '<button class="btn btn-secondary" type="button">' + (isDriver ? "Send another application" : "Send another message") + '</button>';
+    form.parentNode.insertBefore(sent, form.nextSibling);
+    sent.querySelector("button").addEventListener("click", function () {
+      sent.hidden = true; form.hidden = false;
+      status.className = "form-status"; status.textContent = "";
+      form.querySelector("input:not([type=hidden])").focus();
+    });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       status.className = "form-status"; status.textContent = "";
@@ -1062,16 +1099,20 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
 
       // let the send mark finish its flight even if the reply is instant
       Promise.all([send, minFlight]).then(function (res) {
-        if (res[0]) {
-          form.reset();
-          status.className = "form-status ok";
-          status.textContent = thanks;
-        } else {
-          status.className = "form-status err";
-          status.textContent = "Sorry, something went wrong. Please call us on " + S.phone + ".";
-        }
         btn.disabled = false;
         btn.classList.remove("is-sending"); btn.classList.add("is-sent");
+        if (res[0]) {
+          // sent: swap the form for a clear confirmation
+          form.reset();
+          form.hidden = true;
+          sent.hidden = false;
+          sent.querySelector("h3").focus();
+        } else {
+          // not sent: keep everything they typed, and say so clearly
+          status.className = "form-status err";
+          status.innerHTML = "<span><strong>Not sent.</strong> Something went wrong and your " + noun +
+            " didn't reach us. Please try again, or call us on <a href=\"tel:" + telHref + "\">" + esc(S.phone) + "</a>.</span>";
+        }
       });
     });
   });
