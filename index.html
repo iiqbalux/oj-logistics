@@ -425,7 +425,7 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
   background: var(--signal); transform: scaleX(0); transform-origin: left;
   pointer-events: none; transition: opacity .3s ease;
 }
-.scene { position: relative; height: 230vh; --van-w: min(460px, 80vw); --van-bottom: 8.4%; --lift: calc(var(--van-w) * .451); }
+.scene { position: relative; height: 230vh; --van-w: min(460px, 80vw); --van-bottom: 8.4%; --bar-h: calc(81px + env(safe-area-inset-bottom)); --van-gap: 28px; --van-base: calc(var(--bar-h) + var(--van-gap)); }
 /* short laptop screens: a slightly smaller van so the headline keeps its room */
 @media (min-width: 768px) and (max-height: 800px) { .scene { --van-w: min(380px, 80vw); } }
 @media (max-width: 767px) { .scene { height: 180vh; --van-bottom: 8.4%; } }
@@ -437,7 +437,7 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
 }
 /* photo background: one wide strip (photo + mirrored copy) that loops seamlessly */
 .bg-strip {
-  position: absolute; left: 0; bottom: calc(-10% + var(--lift)); height: 80%; width: 400%;
+  position: absolute; left: 0; bottom: calc(var(--van-base) - 18.4%); height: 80%; width: 400%;
   background: url("images/scene-road.webp") repeat-x left bottom / auto 100%;
   /* fade the photo's top edge into the plain sky above it */
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.35) 9%, rgba(0,0,0,.8) 18%, #000 26%, #000 84%, transparent 100%);
@@ -447,7 +447,7 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
 /* colour treatment + readability: navy multiply, sky fade behind the copy, fade into the page below */
 /* short screens: drop the photo further so the buttons stay over the sky (tyre line: 100 - (38 + .77 * 74) = 5%) */
 @media (min-width: 768px) and (max-height: 800px) {
-  .bg-strip { height: 74%; bottom: calc(-12% + var(--lift)); }
+  .bg-strip { height: 74%; bottom: calc(var(--van-base) - 17%); }
   .scene { --van-bottom: 5%; }
 }
 .bg-tint { position: absolute; inset: 0; background: #1B3550; mix-blend-mode: multiply; opacity: .35; pointer-events: none; }
@@ -459,7 +459,7 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
 }
 
 /* the van sits in the near lane of the photo (tyre line is ~23% up the photo) */
-.van { position: absolute; left: 50%; width: var(--van-w); margin-left: calc(var(--van-w) / -2); bottom: calc(var(--van-bottom) + var(--lift)); will-change: transform; z-index: 2; }
+.van { position: absolute; left: 50%; width: var(--van-w); margin-left: calc(var(--van-w) / -2); bottom: var(--van-base); will-change: transform; z-index: 2; }
 .van-body { display: block; width: 100%; height: auto; will-change: transform; filter: brightness(.92) contrast(1.05) sepia(.08); }
 .van .wheel { position: absolute; display: block; height: auto; will-change: transform; filter: brightness(.92) contrast(1.05) sepia(.06); }
 /* faint mirror image on the damp tarmac */
@@ -475,7 +475,7 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
   background: radial-gradient(closest-side, rgba(0,0,0,.95), rgba(0,0,0,.6) 60%, rgba(0,0,0,0));
 }
 
-.scene-copy { position: absolute; left: 0; right: 0; top: 0; bottom: calc(var(--van-bottom) + var(--lift) + var(--van-w) * .451); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px var(--gutter) 0; text-align: center; z-index: 3; }
+.scene-copy { position: absolute; left: 0; right: 0; top: 0; bottom: calc(var(--van-base) + var(--van-w) * .451); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px var(--gutter) 0; text-align: center; z-index: 3; }
 .sc-a { position: relative; }
 .sc-slot { position: relative; margin-top: 14px; }
 .sc-b { will-change: transform, opacity; }
@@ -570,7 +570,7 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
 </style>
 
 <!-- All the words, numbers and photos live in content.js -->
-<script src="content.js?v=6"></script>
+<script src="content.js?v=7"></script>
 </head>
 
 <body class="no-js">
