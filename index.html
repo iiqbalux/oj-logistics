@@ -319,13 +319,11 @@ a.contact-item:focus-visible { border-radius: 18px; }
   background: var(--ink-navy);
   box-shadow: 0 1px 2px rgba(4,12,22,.3), 0 18px 40px -22px rgba(4,12,22,.7);
 }
+/* orange top line: grows with scroll (--fill set by script), full width once you've scrolled past the card */
 .card.partner::before {
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--signal);
-  transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease-out) .25s;
+  transform: scaleX(var(--fill, .18)); transform-origin: left; transition: transform .12s linear;
 }
-.card.partner.in::before { transform: scaleX(.18); }
-.card.partner.in:hover::before { transform: scaleX(1); transition-delay: 0s; }
-.no-js .card.partner::before { transform: scaleX(.18); }
 .partner-top { display: grid; gap: 12px; }
 .partner-name { font-size: clamp(40px, 4.4vw, 54px); letter-spacing: -0.01em; line-height: .95; }
 .partner-area { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--steel); }
@@ -493,9 +491,9 @@ fieldset.choice legend { padding: 0; font-weight: 700; font-size: 15px; margin-b
   background: radial-gradient(closest-side, rgba(0,0,0,.95), rgba(0,0,0,.6) 60%, rgba(0,0,0,0));
 }
 
-.scene-copy { position: absolute; left: 0; right: 0; top: 0; bottom: calc(var(--van-base) + var(--van-w) * .451); display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: calc(72px + 7vh) var(--gutter) 0; text-align: center; z-index: 3; }
+.scene-copy { position: absolute; left: 0; right: 0; top: 0; bottom: calc(var(--van-base) + var(--van-w) * .451); display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: calc(76px + 2.5vh) var(--gutter) 0; text-align: center; z-index: 3; }
 .sc-a { position: relative; }
-.sc-slot { position: relative; margin-top: clamp(10px, 1.2vw, 18px); }
+.sc-slot { position: relative; margin-top: clamp(22px, 2.6vw, 40px); }
 .sc-b { will-change: transform, opacity; }
 /* "Now recruiting" tag: top-left, level with the floating burger (56px tall at the same top offset) */
 .sc-tag {
@@ -596,7 +594,7 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
 </style>
 
 <!-- All the words, numbers and photos live in content.js -->
-<script src="content.js?v=11"></script>
+<script src="content.js?v=12"></script>
 </head>
 
 <body class="no-js">
@@ -1183,10 +1181,44 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
     render(progress());
   })();
 
+  // Partner cards: the orange top line fills as each card scrolls up the screen
+  (function () {
+    var cards = [].slice.call(document.querySelectorAll(".card.partner"));
+    if (!cards.length) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      cards.forEach(function (c) { c.style.setProperty("--fill", 1); }); return;
+    }
+    var tick = false;
+    function update() {
+      tick = false;
+      var vh = window.innerHeight;
+      cards.forEach(function (c) {
+        var r = c.getBoundingClientRect();
+        // 0 when the card's top enters at the bottom of the screen, 1 when its bottom reaches ~30% from the top
+        var p = (vh - r.top) / (vh * 0.7 + r.height);
+        c.style.setProperty("--fill", Math.min(1, Math.max(0, p)).toFixed(3));
+      });
+    }
+    function queue() { if (!tick) { tick = true; requestAnimationFrame(update); } }
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    update();
+  })();
+
   // Hide the floating WhatsApp button while the opening scene (and its action bar) is on screen
+  // (it comes back as soon as the next section starts to show at the bottom of the screen)
   var sceneSec = document.querySelector(".scene");
-  if (sceneSec && "IntersectionObserver" in window) {
-    new IntersectionObserver(function (en) { document.body.classList.toggle("in-scene", en[0].isIntersecting); }, { rootMargin: "0px 0px -120px 0px" }).observe(sceneSec);
+  if (sceneSec) {
+    var fabTick = false;
+    var updateFab = function () {
+      fabTick = false;
+      var r = sceneSec.getBoundingClientRect();
+      document.body.classList.toggle("in-scene", r.bottom > window.innerHeight + 1);
+    };
+    var queueFab = function () { if (!fabTick) { fabTick = true; requestAnimationFrame(updateFab); } };
+    window.addEventListener("scroll", queueFab, { passive: true });
+    window.addEventListener("resize", queueFab);
+    updateFab();
   }
 
   // Reveal on scroll
