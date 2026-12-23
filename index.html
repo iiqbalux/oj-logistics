@@ -594,7 +594,7 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
 </style>
 
 <!-- All the words, numbers and photos live in content.js -->
-<script src="content.js?v=14"></script>
+<script src="content.js?v=15"></script>
 </head>
 
 <body class="no-js">
@@ -757,7 +757,10 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
             </div>
             <fieldset class="field full choice">
               <legend>Part time or full time?</legend>
-              <div class="choice-row" data-radios="apply.hours" data-name="hours"></div>
+              <div class="choice-row">
+                <label class="radio"><input type="radio" name="hours" value="Full time" required><span>Full time</span></label>
+                <label class="radio"><input type="radio" name="hours" value="Part time"><span>Part time</span></label>
+              </div>
             </fieldset>
           </div>
           <div class="sr-only" aria-hidden="true"><label for="d-bot">Leave blank</label><input id="d-bot" type="text" name="bot-field" tabindex="-1" autocomplete="off"></div>

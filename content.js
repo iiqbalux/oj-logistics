@@ -132,7 +132,7 @@ window.SITE = {
     driverRoles: ["Amazon Driver", "DHL Driver", "CX Driver"],
     licenceOptions: ["Yes", "No", "Other"],
     licenceYears: ["Less than 1 year", "1 to 2 years", "2 to 3 years", "3 years or more"],
-    hours: ["Full time", "Part time"],
+    // (Full time / Part time buttons are written in index.html so Netlify can see them)
     driverButton: "Send application",
 
     enquiryTypes: ["Business deliveries", "Partnership", "Other"],
