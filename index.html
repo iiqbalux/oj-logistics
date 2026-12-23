@@ -319,6 +319,13 @@ a.contact-item:focus-visible { border-radius: 18px; }
   background: var(--ink-navy);
   box-shadow: 0 1px 2px rgba(4,12,22,.3), 0 18px 40px -22px rgba(4,12,22,.7);
 }
+.card.partner::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--signal);
+  transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease-out) .25s;
+}
+.card.partner.in::before { transform: scaleX(.18); }
+.card.partner.in:hover::before { transform: scaleX(1); transition-delay: 0s; }
+.no-js .card.partner::before { transform: scaleX(.18); }
 .partner-top { display: grid; gap: 12px; }
 .partner-name { font-size: clamp(40px, 4.4vw, 54px); letter-spacing: -0.01em; line-height: .95; }
 .partner-area { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--steel); }
@@ -589,7 +596,7 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
 </style>
 
 <!-- All the words, numbers and photos live in content.js -->
-<script src="content.js?v=10"></script>
+<script src="content.js?v=11"></script>
 </head>
 
 <body class="no-js">
