@@ -40,7 +40,7 @@ window.SITE = {
   mapLink: "https://www.google.com/maps/search/?api=1&query=Swan+Buildings+20+Swan+Street+Manchester+M4+5JW",
 
   // EDIT: company name used in the footer copyright
-  companyName: "OJ Logistics",
+  companyName: "OJ Logistics Ltd",
 
 
   // ------------------------------------------------------------------------
