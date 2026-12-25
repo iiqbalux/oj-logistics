@@ -615,7 +615,7 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
 </style>
 
 <!-- All the words, numbers and photos live in content.js -->
-<script src="content.js?v=18"></script>
+<script src="content.js?v=19"></script>
 </head>
 
 <body class="no-js">
@@ -1045,7 +1045,8 @@ body.in-scene .wa-fab { opacity: 0; transform: translateY(24px); pointer-events:
   });
 
   // Submit (Netlify Forms: POST the fields url-encoded to the site root)
-  document.querySelectorAll("form[data-netlify]").forEach(function (form) {
+  // (find the forms by id: Netlify strips the data-netlify attribute from the published page)
+  document.querySelectorAll("#driver-application, #enquiry").forEach(function (form) {
     var status = form.querySelector(".form-status");
     var isDriver = form.id === "driver-application";
     var noun = isDriver ? "application" : "message";
